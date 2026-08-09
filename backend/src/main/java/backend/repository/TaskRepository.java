@@ -1,17 +1,14 @@
 package backend.repository;
 
+import backend.Model.Task;
+import org.springframework.data.jpa.repository.JpaRepository;
+
 import java.util.List;
 
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
+public interface TaskRepository
+        extends JpaRepository<Task, Long> {
 
-import backend.Model.Task;
+    List<Task> findByAssignedById(Long employeeId);
 
-@Repository
-public interface TaskRepository extends JpaRepository<Task, Long> {
-    // Add custom query methods if needed
-
-    List<Task> findByAssigneeId(Long assigneeId);
-    List<Task> findByAssignedById(Long assignedById);
-
+    List<Task> findByAssigneeId(Long employeeId);
 }

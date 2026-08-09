@@ -1,7 +1,11 @@
 package backend.security;
 
-
 import backend.Model.Employee;
+
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
@@ -19,10 +23,13 @@ public class JwtUtil {
     private long expirationMs;
 
     private SecretKey key() {
-        return Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+        return Keys.hmacShaKeyFor(
+                secret.getBytes(StandardCharsets.UTF_8)
+        );
     }
 
     public String generateToken(Employee employee) {
+
         Date now = new Date();
         Date expiry = new Date(now.getTime() + expirationMs);
 
@@ -33,11 +40,12 @@ public class JwtUtil {
                 .claim("id", employee.getId())
                 .issuedAt(now)
                 .expiration(expiry)
-                .signWith(key(), SignatureAlgorithm.HS256)
+                .signWith(key())
                 .compact();
     }
 
     public Claims parseClaims(String token) {
+
         return Jwts.parser()
                 .verifyWith(key())
                 .build()
@@ -50,10 +58,15 @@ public class JwtUtil {
     }
 
     public boolean isTokenValid(String token) {
+
         try {
-            return parseClaims(token).getExpiration().after(new Date());
+            Claims claims = parseClaims(token);
+
+            return claims.getExpiration().after(new Date());
+
         } catch (Exception e) {
             return false;
         }
     }
 }
+

@@ -1,10 +1,7 @@
 package backend.controller;
 
-import backend.dto.AnalyticsDtos.SummaryResponse;
-import backend.dto.DashboardDtos.RecentTask;
+import backend.dto.DashboardDtos.DashboardSummaryResponse;
 import backend.service.DashboardService;
-
-import java.util.List;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,7 +19,10 @@ public class DashboardController {
     }
 
     @GetMapping("/summary")
-    public ResponseEntity<SummaryResponse> summary() {
-        return ResponseEntity.ok(dashboardService.getSummary());
+    public ResponseEntity<DashboardSummaryResponse> summary() {
+
+        return ResponseEntity.ok(
+                dashboardService.getSummary()
+        );
     }
 }

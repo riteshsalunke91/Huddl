@@ -1,5 +1,6 @@
 package backend.controller;
 
+import backend.dto.EmployeeDtos;
 import backend.dto.EmployeeDtos.EmployeeResponse;
 import backend.service.EmployeeService;
 import jakarta.validation.Valid;
@@ -24,6 +25,9 @@ public class EmployeeController {
     }
 
     @PostMapping
-    public ResponseEntity<EmployeeResponse> invite(@Valid @RequestBody CreateEmployeeRequest request) {
+    public ResponseEntity<EmployeeResponse> invite(@Valid @RequestBody  EmployeeDtos.CreateEmployeeRequest request) {
         return ResponseEntity.ok(employeeService.invite(request));
     }
+
+
+}

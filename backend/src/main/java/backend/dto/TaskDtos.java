@@ -2,26 +2,36 @@ package backend.dto;
 
 import backend.Model.enums.TaskStatus;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 public class TaskDtos {
 
+    // =========================
+    // Create Task Request
+    // =========================
     public record CreateTaskRequest(
             String title,
             String description,
             String assigneeEmail,
-            LocalDateTime deadline,
+            LocalDate deadline,
             String photoUrl
     ) {
     }
 
 
+    // =========================
+    // Update Task Status
+    // =========================
     public record UpdateTaskStatusRequest(
             TaskStatus status
     ) {
     }
 
 
+    // =========================
+    // Task Response
+    // =========================
     public record TaskResponse(
             Long id,
             String title,
@@ -29,7 +39,7 @@ public class TaskDtos {
             String assigneeName,
             String assigneeEmail,
             TaskStatus status,
-            LocalDateTime deadline,
+            LocalDate deadline,
             String photoUrl,
             LocalDateTime createdAt,
             LocalDateTime completedAt
