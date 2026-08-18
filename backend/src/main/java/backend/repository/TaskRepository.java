@@ -11,4 +11,6 @@ public interface TaskRepository
     List<Task> findByAssignedById(Long employeeId);
 
     List<Task> findByAssigneeId(Long employeeId);
+
+    
 }

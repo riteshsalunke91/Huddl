@@ -7,7 +7,7 @@ import org.springframework.stereotype.Repository;
 
 import backend.Model.Notification;
 
-@Repository
+
 public interface NotificationRepository extends JpaRepository<Notification, Long> {
     // Add custom query methods if needed
     List<Notification> findByRecipientIdOrderByCreatedAtDesc(Long recipientId);

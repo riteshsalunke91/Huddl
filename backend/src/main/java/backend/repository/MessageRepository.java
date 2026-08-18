@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 import backend.Model.Message;
 
 
-@Repository
+
 public interface MessageRepository extends JpaRepository<Message, Long> {
     List<Message> findBySenderIdAndRecipientIdOrRecipientIdAndSenderId(
             Long senderId, Long recipientId, Long recipientId2, Long senderId2);

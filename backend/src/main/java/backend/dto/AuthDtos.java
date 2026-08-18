@@ -10,7 +10,8 @@ public class AuthDtos {
 
 
     public record LoginResponse(
-            String token
+                String token           
+           
     ) {
     }
 
