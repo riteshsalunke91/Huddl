@@ -26,3 +26,4 @@ public class CalendarController {
         return ResponseEntity.ok(calendarService.getEvents(YearMonth.parse(month)));
     }
 }
+
