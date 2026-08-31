@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/profile")
+@CrossOrigin("/http://localhost:5173/")
 public class ProfileController {
 
     private final ProfileService profileService;

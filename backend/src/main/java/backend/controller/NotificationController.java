@@ -12,6 +12,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/notifications")
+@CrossOrigin("/http://localhost:5173/")
 public class NotificationController {
 
     private final NotificationService notificationService;
