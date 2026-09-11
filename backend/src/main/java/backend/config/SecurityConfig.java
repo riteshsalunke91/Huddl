@@ -23,7 +23,6 @@ public class SecurityConfig {
         this.jwtAuthFilter = jwtAuthFilter;
     }
 
-    // THIS BEAN IS REQUIRED BY AuthService
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -45,10 +44,10 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(auth -> auth
 
-                // Login, signup and password APIs are public
+                // Public APIs
                 .requestMatchers("/api/auth/**").permitAll()
 
-                // All other APIs require JWT
+                // Protected APIs
                 .anyRequest().authenticated()
             )
 

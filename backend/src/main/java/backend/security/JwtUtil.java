@@ -68,5 +68,10 @@ public class JwtUtil {
             return false;
         }
     }
+
+    public String extractUsername(String token) {
+
+        throw new UnsupportedOperationException("Unimplemented method 'extractUsername'");
+    }
 }
 

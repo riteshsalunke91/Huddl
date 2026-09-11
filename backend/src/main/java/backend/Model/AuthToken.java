@@ -30,6 +30,8 @@ public class AuthToken {
     public AuthToken() {
     }
 
+
+    //getter
     public Long getId() {
         return id;
     }
@@ -50,6 +52,8 @@ public class AuthToken {
         return token;
     }
 
+
+    //setter
     public void setToken(String token) {
         this.token = token;
     }

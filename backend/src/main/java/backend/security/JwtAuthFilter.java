@@ -1,7 +1,5 @@
 package backend.security;
 
-import backend.service.JwtService;
-
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -20,14 +18,14 @@ import java.io.IOException;
 @Component
 public class JwtAuthFilter extends OncePerRequestFilter {
 
-    private final JwtService jwtService;
+    private final JwtUtil jwtUtil;
     private final UserDetailsService userDetailsService;
 
     public JwtAuthFilter(
-            JwtService jwtService,
+            JwtUtil jwtUtil,
             UserDetailsService userDetailsService
     ) {
-        this.jwtService = jwtService;
+        this.jwtUtil = jwtUtil;
         this.userDetailsService = userDetailsService;
     }
 
@@ -50,17 +48,16 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
         try {
 
-            String username = jwtService.extractUsername(token);
+            String username = jwtUtil.extractUsername(token);
 
             if (username != null &&
-                    SecurityContextHolder
-                            .getContext()
+                    SecurityContextHolder.getContext()
                             .getAuthentication() == null) {
 
                 UserDetails userDetails =
                         userDetailsService.loadUserByUsername(username);
 
-                if (jwtService.isTokenValid(token, userDetails)) {
+                if (jwtUtil.isTokenValid(token)) {
 
                     UsernamePasswordAuthenticationToken authentication =
                             new UsernamePasswordAuthenticationToken(
@@ -74,15 +71,14 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                                     .buildDetails(request)
                     );
 
-                    SecurityContextHolder
-                            .getContext()
+                    SecurityContextHolder.getContext()
                             .setAuthentication(authentication);
                 }
             }
 
         } catch (Exception e) {
 
-            // Invalid/expired JWT
+            System.out.println("JWT Error: " + e.getMessage());
             SecurityContextHolder.clearContext();
         }
 
