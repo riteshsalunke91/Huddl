@@ -1,5 +1,4 @@
 package backend.controller;
-
 import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
@@ -32,6 +31,7 @@ public class AuthController {
     public ResponseEntity<LoginResponse> login(
             @Valid @RequestBody LoginRequest request) {
         return ResponseEntity.ok(authService.login(request));
+        
     }
 
     @PostMapping("/signup")
