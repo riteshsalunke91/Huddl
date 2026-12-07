@@ -1,41 +1,22 @@
-// package backend.dto;
-
-// import backend.Model.enums.AccountStatus;
-
-// public class EmployeeDtos {
-
-//     public record CreateEmployeeRequest(
-//             String name,
-//             String email
-//     ) {
-//     }
-
-
-//     public record EmployeeResponse(
-//             Long id,
-//             String name,
-//             String email,
-//             String destination,
-//             int leaveBalance,
-//             String managerName,
-//             AccountStatus status
-//     ) {
-//     }
-// }
-
-
 package backend.dto;
 
 import backend.Model.enums.AccountStatus;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 
 public class EmployeeDtos {
 
     public record CreateEmployeeRequest(
+            @NotBlank(message = "Full name is required")
             String name,
-            String email
+
+            @NotBlank(message = "Work email is required")
+            @Email(message = "Valid email address is required")
+            String email,
+
+            String password
     ) {
     }
-
 
     public record EmployeeResponse(
             Long id,
@@ -44,7 +25,9 @@ public class EmployeeDtos {
             String destination,
             int leaveBalance,
             String managerName,
-            AccountStatus status
+            AccountStatus status,
+            String inviteLink,
+            String temporaryPassword
     ) {
     }
 }

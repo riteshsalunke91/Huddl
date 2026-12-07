@@ -17,6 +17,7 @@ import backend.repository.TaskRepository;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
@@ -30,6 +31,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
+@Transactional(readOnly = true)
 public class AnalyticsService {
 
     private final EmployeeRepository employeeRepository;
@@ -95,14 +97,12 @@ public class AnalyticsService {
                                 TaskStatus.TODO, 0L
                         ).intValue()
                 ),
-
                 new NameValue(
                         "In Progress",
                         statusCounts.getOrDefault(
                                 TaskStatus.IN_PROGRESS, 0L
                         ).intValue()
                 ),
-
                 new NameValue(
                         "Done",
                         statusCounts.getOrDefault(
@@ -141,11 +141,12 @@ public class AnalyticsService {
 
             String label =
                     w == 0
-                            ? "This Week"
-                            : w + " Weeks Ago";
+                            ? "This week"
+                            : w + "w ago";
 
             completedPerWeek.add(
                     new WeeklyCompletion(
+                            label,
                             label,
                             completed
                     )
@@ -193,7 +194,10 @@ public class AnalyticsService {
 
                             return new EmployeeWorkload(
                                     employee.getName(),
+                                    employee.getName(),
                                     active,
+                                    active,
+                                    completed,
                                     completed
                             );
                         })
@@ -237,10 +241,6 @@ public class AnalyticsService {
                                 )
                         )
                         .toList();
-
-        // ==========================================
-        // Return
-        // ==========================================
 
         return new SummaryResponse(
                 tasksByStatus,

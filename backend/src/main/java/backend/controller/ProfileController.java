@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/profile")
-@CrossOrigin (origins ="/http://localhost:5173/")
 public class ProfileController {
 
     private final ProfileService profileService;
@@ -21,18 +20,15 @@ public class ProfileController {
         this.profileService = profileService;
     }
 
-
     // =========================
     // Get Profile
     // =========================
     @GetMapping
     public ResponseEntity<ProfileResponse> getProfile() {
-
         return ResponseEntity.ok(
                 profileService.getCurrentProfile()
         );
     }
-
 
     // =========================
     // Update Profile
@@ -41,12 +37,10 @@ public class ProfileController {
     public ResponseEntity<ProfileResponse> updateProfile(
             @Valid @RequestBody UpdateProfileRequest request
     ) {
-
         return ResponseEntity.ok(
-                profileService.updateName(request)
+                profileService.updateProfile(request)
         );
     }
-
 
     // =========================
     // Change Password
@@ -55,7 +49,6 @@ public class ProfileController {
     public ResponseEntity<ProfileResponse> changePassword(
             @Valid @RequestBody ChangePasswordRequest request
     ) {
-
         return ResponseEntity.ok(
                 profileService.changePassword(request)
         );

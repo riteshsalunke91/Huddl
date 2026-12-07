@@ -1,7 +1,5 @@
 package backend.dto;
 
-
-
 import java.util.List;
 
 public class AnalyticsDtos {
@@ -9,7 +7,6 @@ public class AnalyticsDtos {
     // ==========================================
     // Analytics Summary
     // ==========================================
-
     public record SummaryResponse(
             List<NameValue> tasksByStatus,
             List<WeeklyCompletion> completedPerWeek,
@@ -22,7 +19,6 @@ public class AnalyticsDtos {
     // ==========================================
     // Name / Value
     // ==========================================
-
     public record NameValue(
             String name,
             int value
@@ -33,8 +29,8 @@ public class AnalyticsDtos {
     // ==========================================
     // Weekly Completion
     // ==========================================
-
     public record WeeklyCompletion(
+            String week,
             String label,
             int completed
     ) {
@@ -44,10 +40,12 @@ public class AnalyticsDtos {
     // ==========================================
     // Employee Workload
     // ==========================================
-
     public record EmployeeWorkload(
+            String name,
             String employeeName,
+            int open,
             int active,
+            int done,
             int completed
     ) {
     }

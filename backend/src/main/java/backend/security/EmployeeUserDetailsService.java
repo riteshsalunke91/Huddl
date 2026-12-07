@@ -23,7 +23,7 @@ public class EmployeeUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String email)
             throws UsernameNotFoundException {
 
-        Employee employee = employeeRepository.findByEmail(email)
+        Employee employee = employeeRepository.findByEmailIgnoreCase(email.trim())
                 .orElseThrow(() ->
                         new UsernameNotFoundException(
                                 "Employee not found: " + email

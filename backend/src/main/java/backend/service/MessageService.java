@@ -18,6 +18,7 @@ import java.util.Comparator;
 import java.util.List;
 
 @Service
+@Transactional
 public class MessageService {
 
     private final MessageRepository messageRepository;
@@ -57,9 +58,11 @@ public class MessageService {
                     .count();
 
             return new ThreadSummaryResponse(
-                    contact.getId(), contact.getName(),
+                    contact.getId(),
+                    contact.getName(),
                     last != null ? last.getText() : null,
                     last != null ? last.getCreatedAt() : null,
+                    (int) unread,
                     (int) unread
             );
         }).toList();
@@ -81,8 +84,9 @@ public class MessageService {
         Employee current = currentUserProvider.getCurrentEmployee();
         Employee contact = assertAllowedContact(current, contactId);
 
+        String image = request.effectiveImage();
         boolean noText = request.text() == null || request.text().isBlank();
-        boolean noImage = request.imageUrl() == null || request.imageUrl().isBlank();
+        boolean noImage = image == null || image.isBlank();
         if (noText && noImage) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Message cannot be empty");
         }
@@ -91,7 +95,7 @@ public class MessageService {
         message.setSender(current);
         message.setRecipient(contact);
         message.setText(request.text());
-        message.setImageUrl(request.imageUrl());
+        message.setImageUrl(image);
         message.setRead(false);
         message.setCreatedAt(LocalDateTime.now());
         messageRepository.save(message);
@@ -102,21 +106,34 @@ public class MessageService {
     }
 
     @Transactional
-    public void markThreadRead(Long contactId) {
+    public void markThreadRead(Long otherUserId) {
         Employee current = currentUserProvider.getCurrentEmployee();
-        List<Message> incoming = messageRepository.findBySenderIdAndRecipientId(contactId, current.getId());
-        incoming.forEach(m -> m.setRead(true));
-        messageRepository.saveAll(incoming);
+        assertAllowedContact(current, otherUserId);
+
+        List<Message> unread = messageRepository.findBySenderIdAndRecipientId(otherUserId, current.getId())
+                .stream().filter(m -> !m.isRead()).toList();
+        unread.forEach(m -> m.setRead(true));
+        messageRepository.saveAll(unread);
     }
 
     private Employee assertAllowedContact(Employee current, Long contactId) {
-        return contactsFor(current).stream()
-                .filter(c -> c.getId().equals(contactId))
+        List<Employee> allowed = contactsFor(current);
+        return allowed.stream()
+                .filter(e -> e.getId().equals(contactId))
                 .findFirst()
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "You can only message your manager or your own team"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "Not an allowed contact"));
     }
 
-    private MessageResponse toResponse(Message m) {
-        return new MessageResponse(m.getId(), m.getSender().getId(), m.getRecipient().getId(), m.getText(), m.getImageUrl(), m.isRead(), m.getCreatedAt());
+    private MessageResponse toResponse(Message message) {
+        return new MessageResponse(
+                message.getId(),
+                message.getSender().getId(),
+                message.getRecipient().getId(),
+                message.getText(),
+                message.getImageUrl(),
+                message.getImageUrl(),
+                message.isRead(),
+                message.getCreatedAt()
+        );
     }
 }

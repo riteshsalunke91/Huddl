@@ -1,76 +1,137 @@
-import React from 'react'
-import { Link } from 'react-router-dom'
-import Logo from '../components/Logo.jsx'
+import React from "react";
+import { Link, Navigate } from "react-router-dom";
+import {
+  ArrowRight,
+  BarChart3,
+  Briefcase,
+  CalendarDays,
+  CheckSquare,
+  MessageSquare,
+  ShieldCheck,
+  UserCheck
+} from "lucide-react";
+import Logo from "../components/Logo.jsx";
+import { getHomeRouteForRole, useAuth } from "../context/AuthContext.jsx";
 
 const FEATURES = [
   {
-    title: 'Task tracking',
-    desc: 'Managers assign work with photos attached, employees move it across To do, In progress, and Done.',
-    icon: 'M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11',
-    accent: 'brass'
+    title: "ClickUp-style Task Boards",
+    desc: "Assign tasks with deadlines and visual attachments, tracked cleanly across List and Kanban views.",
+    icon: CheckSquare,
+    color: "#4f46e5",
+    bg: "#eef2ff"
   },
   {
-    title: 'Leave management',
-    desc: 'Apply for time off, track balances, and get approvals without a spreadsheet.',
-    icon: 'M8 2v4M16 2v4M3 9h18M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z',
-    accent: 'green'
+    title: "Leave & Attendance",
+    desc: "Employees submit time-off requests with live day calculation while HR approves in one click.",
+    icon: CalendarDays,
+    color: "#059669",
+    bg: "#ecfdf5"
   },
   {
-    title: 'Team chat',
-    desc: 'Direct messages between managers and their team, with photo sharing built in.',
-    icon: 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z',
-    accent: 'brick'
+    title: "Slack-like Direct Chat",
+    desc: "Focused HR and team conversations with image sharing, unread counters, and timestamps.",
+    icon: MessageSquare,
+    color: "#2563eb",
+    bg: "#eff6ff"
   },
   {
-    title: 'Analytics & calendar',
-    desc: 'See workload, completion trends, and leave — plus a shared calendar of deadlines.',
-    icon: 'M3 3v18h18M7 16l4-6 4 3 5-8',
-    accent: 'brass'
+    title: "Workforce Analytics",
+    desc: "Real-time insights on team completion velocity, employee workload, and approved leave trends.",
+    icon: BarChart3,
+    color: "#d97706",
+    bg: "#fffbeb"
   }
-]
+];
 
 export default function Landing() {
+  const { user } = useAuth();
+
+  if (user) {
+    return <Navigate to={getHomeRouteForRole(user.role)} replace />;
+  }
+
   return (
-    <div className="landing">
+    <div className="landing-shell">
       <header className="landing-nav">
-        <div className="landing-brand"><Logo size={24} /> Huddl</div>
-        <Link to="/login" className="btn primary">Sign in</Link>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <Logo size={28} />
+          <span style={{ fontFamily: "var(--font-display)", fontSize: 20, fontWeight: 700 }}>
+            Huddl
+          </span>
+        </div>
+
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <Link to="/login" className="btn">
+            Sign in
+          </Link>
+          <Link to="/signup" className="btn primary">
+            Get started
+            <ArrowRight size={15} />
+          </Link>
+        </div>
       </header>
 
       <section className="landing-hero">
-        <span className="eyebrow">Team &amp; project management</span>
-        <h1>Run your team's day-to-day <span className="landing-accent">in one place</span></h1>
-        <p className="landing-sub">
-          Task assignments, leave approvals, team chat, and shared visibility —
-          without another spreadsheet or a dozen sticky notes.
+        <span className="status-badge indigo">
+          <ShieldCheck size={13} />
+          Enterprise HR &amp; Employee Collaboration
+        </span>
+        <h1>
+          Run HR operations and daily collaboration in{" "}
+          <span style={{ color: "var(--brand-primary)" }}>one focused workspace</span>
+        </h1>
+        <p style={{ fontSize: 16.5, color: "var(--text-muted)", lineHeight: 1.6, margin: "0 auto 28px", maxWidth: 640 }}>
+          Built for growing teams using Spring Boot &amp; React. Separate purpose-built portals for HR leadership and employees—connected in real time.
         </p>
-        <div className="landing-cta">
-          <Link to="/signup" className="btn primary" style={{ padding: '10px 22px', fontSize: 14 }}>
-            Get started — create a manager account
+
+        <div style={{ display: "flex", justifyContent: "center", gap: 12, flexWrap: "wrap" }}>
+          <Link to="/login?portal=hr" className="btn primary lg">
+            <Briefcase size={16} />
+            HR Portal Sign In
           </Link>
-          <span className="landing-cta-hint">
-            Already have an account? <Link to="/login">Sign in</Link>
-          </span>
+          <Link to="/login?portal=employee" className="btn lg">
+            <UserCheck size={16} />
+            Employee Portal Sign In
+          </Link>
+        </div>
+
+        <div style={{ marginTop: 16, fontSize: 13, color: "var(--text-muted)" }}>
+          Setting up a new organization?{" "}
+          <Link to="/signup" style={{ color: "var(--brand-primary)", fontWeight: 600 }}>
+            Create an HR Manager workspace →
+          </Link>
         </div>
       </section>
 
       <section className="landing-features">
-        {FEATURES.map((f) => (
-          <div className="feature-card" key={f.title}>
-            <div className={`feature-icon feature-icon-${f.accent}`}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <path d={f.icon} />
-              </svg>
+        {FEATURES.map((f) => {
+          const Icon = f.icon;
+          return (
+            <div className="saas-card" key={f.title}>
+              <div
+                style={{
+                  width: 40,
+                  height: 40,
+                  borderRadius: 10,
+                  background: f.bg,
+                  color: f.color,
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  marginBottom: 14
+                }}
+              >
+                <Icon size={20} />
+              </div>
+              <h3 style={{ fontSize: 15.5, marginBottom: 6 }}>{f.title}</h3>
+              <p style={{ fontSize: 13, color: "var(--text-muted)", margin: 0, lineHeight: 1.55 }}>
+                {f.desc}
+              </p>
             </div>
-            <h3 style={{ fontSize: 15, margin: '14px 0 6px' }}>{f.title}</h3>
-            <p style={{ fontSize: 13, color: 'var(--slate)', margin: 0, lineHeight: 1.55 }}>{f.desc}</p>
-          </div>
-        ))}
+          );
+        })}
       </section>
-
-      <footer className="landing-footer">
-        <span><Logo size={14} /> Huddl &middot; built with React &amp; Spring Boot</span>
-      </footer>
     </div>
-  )
+  );
 }

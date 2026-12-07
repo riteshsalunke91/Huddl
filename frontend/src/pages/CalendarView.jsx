@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import Layout from '../components/Layout.jsx'
-import api from '../api/axios'
+import { calendarService } from '../api/services'
 import { useToast } from '../context/ToastContext.jsx'
 
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
@@ -10,7 +10,11 @@ function monthKey(date) {
 }
 
 function isSameDay(a, b) {
-  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
+  return (
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+  )
 }
 
 export default function CalendarView() {
@@ -18,10 +22,11 @@ export default function CalendarView() {
   const [cursor, setCursor] = useState(new Date())
   const [events, setEvents] = useState([])
   const [loading, setLoading] = useState(true)
+  const [selectedEvent, setSelectedEvent] = useState(null)
 
   useEffect(() => {
     setLoading(true)
-    api.get(`/calendar/events?month=${monthKey(cursor)}`)
+    calendarService.getEvents(monthKey(cursor))
       .then((res) => setEvents(res.data))
       .catch(() => toast.error('Could not load calendar events'))
       .finally(() => setLoading(false))
@@ -50,14 +55,20 @@ export default function CalendarView() {
     if (!day) return []
     const dayStr = day.toISOString().split('T')[0]
     return events.filter((ev) => {
-      if (ev.type === 'deadline') return ev.date === dayStr
-      // leave: show on every day within its range
-      return dayStr >= ev.date && dayStr <= ev.endDate
+      const eventDate = ev.date || ev.startDate
+      if (ev.type === 'deadline') return eventDate === dayStr
+      // leave: span across every day within range
+      const end = ev.endDate || eventDate
+      return dayStr >= eventDate && dayStr <= end
     })
   }
 
   function goToMonth(offset) {
     setCursor((prev) => new Date(prev.getFullYear(), prev.getMonth() + offset, 1))
+  }
+
+  function goToToday() {
+    setCursor(new Date())
   }
 
   const today = new Date()
@@ -66,55 +77,106 @@ export default function CalendarView() {
     <Layout>
       <div className="page-header">
         <div>
-          <span className="eyebrow">Schedule</span>
-          <h1>Calendar</h1>
+          <span className="eyebrow">Shared Schedule</span>
+          <h1>Company Calendar</h1>
+        </div>
+
+        {/* Legend */}
+        <div style={{ display: 'flex', gap: 14, alignItems: 'center', fontSize: 13 }}>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+            <span style={{ width: 10, height: 10, borderRadius: '50%', background: 'var(--green)' }} />
+            Leave / Out of Office
+          </span>
+          <span style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+            <span style={{ width: 10, height: 10, borderRadius: '50%', background: 'var(--brass)' }} />
+            Task Deadline
+          </span>
         </div>
       </div>
 
+      {/* Calendar Navigation Bar */}
       <div className="calendar-nav">
-        <button className="btn" onClick={() => goToMonth(-1)}>&larr; Prev</button>
-        <div style={{ fontFamily: 'var(--font-display)', fontSize: 17 }}>{monthLabel}</div>
-        <button className="btn" onClick={() => goToMonth(1)}>Next &rarr;</button>
+        <div style={{ display: 'flex', gap: 8 }}>
+          <button className="btn" onClick={() => goToMonth(-1)}>&larr; Prev</button>
+          <button className="btn" onClick={goToToday}>Today</button>
+          <button className="btn" onClick={() => goToMonth(1)}>Next &rarr;</button>
+        </div>
+        <div style={{ fontFamily: 'var(--font-display)', fontSize: 18, fontWeight: 600 }}>{monthLabel}</div>
+        <div style={{ fontSize: 13, color: 'var(--slate)' }}>
+          {events.length} event{events.length !== 1 ? 's' : ''} this month
+        </div>
       </div>
 
-      {loading && <p style={{ color: 'var(--slate)' }}>Loading…</p>}
+      {loading && <p style={{ color: 'var(--slate)' }}>Loading calendar events…</p>}
 
       {!loading && (
         <>
           <div className="calendar-grid" style={{ marginBottom: 4 }}>
-            {DOW.map((d) => <div className="calendar-dow" key={d}>{d}</div>)}
+            {DOW.map((d) => (
+              <div className="calendar-dow" key={d}>{d}</div>
+            ))}
           </div>
+
           {weeks.map((week, wi) => (
             <div className="calendar-grid" key={wi} style={{ marginBottom: 6 }}>
-              {week.map((day, di) => (
-                <div
-                  key={di}
-                  className={`calendar-cell ${!day ? 'empty' : ''} ${day && isSameDay(day, today) ? 'today' : ''}`}
-                >
-                  {day && (
-                    <>
-                      <div className="calendar-date">{day.getDate()}</div>
-                      {eventsForDay(day).map((ev, i) => (
-                        <span
-                          key={i}
-                          className={`calendar-event ${ev.type === 'leave' ? 'calendar-event-leave' : 'calendar-event-deadline'}`}
-                          title={ev.title}
-                        >
-                          {ev.title}
-                        </span>
-                      ))}
-                    </>
-                  )}
-                </div>
-              ))}
+              {week.map((day, di) => {
+                const dayEvents = eventsForDay(day)
+                const isCurrentDay = day && isSameDay(day, today)
+
+                return (
+                  <div
+                    key={di}
+                    className={`calendar-cell ${!day ? 'empty' : ''} ${isCurrentDay ? 'today' : ''}`}
+                  >
+                    {day && (
+                      <>
+                        <div className="calendar-date" style={{ fontWeight: isCurrentDay ? 700 : 500 }}>
+                          {day.getDate()}
+                        </div>
+                        <div className="calendar-events-container">
+                          {dayEvents.map((ev, i) => (
+                            <button
+                              key={i}
+                              type="button"
+                              className={`calendar-event ${ev.type === 'leave' ? 'calendar-event-leave' : 'calendar-event-deadline'}`}
+                              onClick={() => setSelectedEvent(ev)}
+                              title={ev.title}
+                            >
+                              <span className="calendar-event-dot" />
+                              <span className="calendar-event-title">{ev.title}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </>
+                    )}
+                  </div>
+                )
+              })}
             </div>
           ))}
-
-          <div className="calendar-legend">
-            <span><span className="calendar-legend-dot" style={{ background: 'var(--green)' }} />Leave</span>
-            <span><span className="calendar-legend-dot" style={{ background: 'var(--brick)' }} />Task deadline</span>
-          </div>
         </>
+      )}
+
+      {/* Event Details Popover / Modal */}
+      {selectedEvent && (
+        <div className="lightbox-overlay" onClick={() => setSelectedEvent(null)}>
+          <div className="lightbox-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: 440, padding: '1.75rem' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+              <span className={`stamp ${selectedEvent.type === 'leave' ? 'done' : 'progress'}`}>
+                {selectedEvent.type === 'leave' ? 'Approved Leave' : 'Task Deadline'}
+              </span>
+              <button className="clear-search" onClick={() => setSelectedEvent(null)}>✕</button>
+            </div>
+            <h3 style={{ fontSize: 17, marginBottom: 8 }}>{selectedEvent.title}</h3>
+            <div style={{ fontSize: 13, color: 'var(--slate)', lineHeight: 1.6 }}>
+              <div><strong>Dates:</strong> {selectedEvent.date || selectedEvent.startDate} {selectedEvent.endDate ? `to ${selectedEvent.endDate}` : ''}</div>
+              <div><strong>Status:</strong> {selectedEvent.status}</div>
+            </div>
+            <button className="btn primary" onClick={() => setSelectedEvent(null)} style={{ marginTop: 18, width: '100%' }}>
+              Close
+            </button>
+          </div>
+        </div>
       )}
     </Layout>
   )

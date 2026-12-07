@@ -35,7 +35,7 @@ public class CurrentUserProvider {
 
         String email = authentication.getName();
 
-        return employeeRepository.findByEmail(email)
+        return employeeRepository.findByEmailIgnoreCase(email)
                 .orElseThrow(() ->
                         new RuntimeException(
                                 "Current employee not found"

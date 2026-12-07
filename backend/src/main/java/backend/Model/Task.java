@@ -31,8 +31,12 @@ public class Task {
     @Column(nullable = false)
     private TaskStatus status = TaskStatus.TODO;
 
-    private LocalDate deadline;         
-    private String photoUrl;            
+    private LocalDate deadline;
+
+    @Lob
+    @Column(columnDefinition = "LONGTEXT")
+    private String photoUrl;
+
     @Column(nullable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
@@ -40,9 +44,8 @@ public class Task {
 
     public Task() {}
 
-    // getters and setters for every field
+    // getters and setters
 
-    //gettter
     public Long getId() {
         return id;
     }
@@ -73,8 +76,6 @@ public class Task {
     public LocalDateTime getCompletedAt() {
         return completedAt;
     }
-    
-    //setter
 
     public void setId(Long id) {
         this.id = id;
@@ -105,9 +106,5 @@ public class Task {
     }
     public void setCompletedAt(LocalDateTime completedAt) {
         this.completedAt = completedAt;
-    }
-    public void markAsCompleted() {
-        this.status = TaskStatus.DONE;
-        this.completedAt = LocalDateTime.now();
     }
 }

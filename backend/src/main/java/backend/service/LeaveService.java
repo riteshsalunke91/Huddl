@@ -16,11 +16,14 @@ import backend.repository.LeaveRequestRepository;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 @Service
+@Transactional
 public class LeaveService {
 
     private final LeaveRequestRepository leaveRequestRepository;
@@ -88,6 +91,8 @@ public class LeaveService {
             );
         }
 
+        int days = (int) ChronoUnit.DAYS.between(request.startDate(), request.endDate()) + 1;
+
         LeaveRequest leave = new LeaveRequest();
 
         leave.setEmployee(current);
@@ -95,6 +100,7 @@ public class LeaveService {
         leave.setEndDate(request.endDate());
         leave.setReason(request.reason());
         leave.setStatus(LeaveStatus.PENDING);
+        leave.setDays(days);
 
         leaveRequestRepository.save(leave);
 
@@ -113,6 +119,7 @@ public class LeaveService {
         return toResponse(leave);
     }
 
+    @Transactional
     public LeaveResponse decide(
             Long leaveId,
             DecideLeaveRequest request) {

@@ -1,100 +1,129 @@
-import React, { useState } from 'react'
-import { useNavigate, useSearchParams, Link } from 'react-router-dom'
-import api from '../api/axios'
-import Logo from '../components/Logo.jsx'
+import React, { useState } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { AlertCircle, CheckCircle2 } from "lucide-react";
+import AuthSplitShell from "../components/AuthSplitShell.jsx";
+import FormInput from "../components/FormInput.jsx";
+import Logo from "../components/Logo.jsx";
+import { authService, extractErrorMessage } from "../api/services";
 
 export default function SetPassword() {
-  const [searchParams] = useSearchParams()
-  const navigate = useNavigate()
-  const token = searchParams.get('token')
-  const mode = searchParams.get('mode') || 'reset'
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const token = searchParams.get("token");
+  const mode = searchParams.get("mode") || "reset";
 
-  const [password, setPassword] = useState('')
-  const [confirm, setConfirm] = useState('')
-  const [error, setError] = useState('')
-  const [submitting, setSubmitting] = useState(false)
-  const [done, setDone] = useState(false)
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [done, setDone] = useState(false);
 
   async function handleSubmit(e) {
-    e.preventDefault()
-    setError('')
+    e.preventDefault();
+    setError("");
     if (password.length < 6) {
-      setError('Password must be at least 6 characters')
-      return
+      setError("Password must be at least 6 characters.");
+      return;
     }
     if (password !== confirm) {
-      setError('Passwords do not match')
-      return
+      setError("Passwords do not match.");
+      return;
     }
-    setSubmitting(true)
+    setSubmitting(true);
     try {
-      await api.post('/auth/set-password', { token, password })
-      setDone(true)
-      setTimeout(() => navigate('/login'), 1800)
+      await authService.setPassword({ token, password });
+      setDone(true);
+      setTimeout(() => navigate("/login"), 1800);
     } catch (err) {
-      setError(err.response?.data?.message || 'Could not set password. The link may be invalid or expired.')
+      setError(extractErrorMessage(err, "Could not set password. The link may be invalid or expired."));
     } finally {
-      setSubmitting(false)
+      setSubmitting(false);
     }
-  }
-
-  if (!token) {
-    return (
-      <div className="login-shell">
-        <div className="login-card" style={{ textAlign: 'center' }}>
-          <div className="brand" style={{ marginBottom: 8 }}>Invalid link</div>
-          <p style={{ color: 'var(--slate)', marginBottom: 16 }}>This link is missing a token. Please use the link from your email.</p>
-          <Link to="/login" className="btn primary" style={{ display: 'inline-block', textDecoration: 'none' }}>Back to sign in</Link>
-        </div>
-      </div>
-    )
   }
 
   return (
-    <div className="login-shell">
-      <div className="login-card">
-        <div className="brand"><Logo size={24} /> Huddl</div>
-        <span className="tag">{mode === 'invite' ? 'Activate your account' : 'Set a new password'}</span>
+    <AuthSplitShell>
+      <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 20 }}>
+        <Logo size={26} />
+        <span style={{ fontFamily: "var(--font-display)", fontSize: 19, fontWeight: 700 }}>
+          Huddl
+        </span>
+      </div>
 
-        {done ? (
-          <p style={{ fontSize: 13, color: 'var(--green)' }}>
-            Password set successfully. Redirecting to sign in…
+      {!token ? (
+        <div>
+          <h2 style={{ fontSize: 22, marginBottom: 8 }}>Invalid activation link</h2>
+          <p style={{ fontSize: 13.5, color: "var(--text-muted)", marginBottom: 20 }}>
+            This URL is missing a valid activation token. Please use the complete link provided by your HR Manager.
           </p>
-        ) : (
+          <Link to="/login" className="btn primary" style={{ width: "100%" }}>
+            Back to Sign In
+          </Link>
+        </div>
+      ) : done ? (
+        <div className="alert-banner success">
+          <CheckCircle2 size={18} />
+          <div>
+            <strong>Password saved successfully!</strong>
+            <div style={{ fontSize: 12.5, marginTop: 2 }}>
+              Redirecting you to the login screen…
+            </div>
+          </div>
+        </div>
+      ) : (
+        <>
+          <h2 style={{ fontSize: 22, marginBottom: 4 }}>
+            {mode === "invite" ? "Activate your account" : "Set new password"}
+          </h2>
+          <p style={{ fontSize: 13.5, color: "var(--text-muted)", margin: "0 0 20px" }}>
+            {mode === "invite"
+              ? "Welcome to Huddl. Create a password to access your employee workspace."
+              : "Choose a strong new password for your account."}
+          </p>
+
+          {error && (
+            <div className="alert-banner error" style={{ marginBottom: 14 }}>
+              <AlertCircle size={16} />
+              <span>{error}</span>
+            </div>
+          )}
+
           <form onSubmit={handleSubmit}>
-            <p style={{ fontSize: 13, color: 'var(--ink-soft)', marginBottom: 16 }}>
-              {mode === 'invite'
-                ? "Welcome! Choose a password to activate your account."
-                : 'Choose a new password for your account.'}
-            </p>
-            <div className="field">
-              <label htmlFor="password">New password</label>
-              <input
-                id="password"
-                type="password"
-                placeholder="At least 6 characters"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-            </div>
-            <div className="field">
-              <label htmlFor="confirm">Confirm password</label>
-              <input
-                id="confirm"
-                type="password"
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-                required
-              />
-            </div>
-            {error && <p className="error-text">{error}</p>}
-            <button type="submit" className="btn primary" style={{ width: '100%' }} disabled={submitting}>
-              {submitting ? 'Saving…' : mode === 'invite' ? 'Activate account' : 'Set password'}
+            <FormInput
+              id="password"
+              label="New password"
+              type="password"
+              placeholder="At least 6 characters"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
+
+            <FormInput
+              id="confirm"
+              label="Confirm password"
+              type="password"
+              placeholder="Re-enter your password"
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+              required
+            />
+
+            <button
+              type="submit"
+              className="btn primary lg"
+              style={{ width: "100%" }}
+              disabled={submitting}
+            >
+              {submitting
+                ? "Activating…"
+                : mode === "invite"
+                ? "Activate Employee Account"
+                : "Update Password"}
             </button>
           </form>
-        )}
-      </div>
-    </div>
-  )
+        </>
+      )}
+    </AuthSplitShell>
+  );
 }

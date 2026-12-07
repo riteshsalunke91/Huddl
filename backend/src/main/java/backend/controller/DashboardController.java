@@ -11,8 +11,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/dashboard")
-@CrossOrigin (origins =
-    "/http://localhost:5173/")
 public class DashboardController {
 
     private final DashboardService dashboardService;
@@ -23,7 +21,6 @@ public class DashboardController {
 
     @GetMapping("/summary")
     public ResponseEntity<DashboardSummaryResponse> summary() {
-
         return ResponseEntity.ok(
                 dashboardService.getSummary()
         );

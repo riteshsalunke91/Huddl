@@ -10,12 +10,14 @@ import backend.repository.LeaveRequestRepository;
 import backend.repository.TaskRepository;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.YearMonth;
 import java.util.ArrayList;
 import java.util.List;
 
 @Service
+@Transactional(readOnly = true)
 public class CalendarService {
 
     private final LeaveRequestRepository leaveRequestRepository;
@@ -85,6 +87,7 @@ public class CalendarService {
                                             + " — "
                                             + leave.getReason(),
                                     leave.getStartDate(),
+                                    leave.getStartDate(),
                                     leave.getEndDate(),
                                     leave.getStatus().name()
                             )
@@ -126,6 +129,7 @@ public class CalendarService {
                                             + " ("
                                             + assignee
                                             + ")",
+                                    task.getDeadline(),
                                     task.getDeadline(),
                                     null,
                                     task.getStatus().name()

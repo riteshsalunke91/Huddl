@@ -11,7 +11,11 @@ public interface EmployeeRepository
 
     Optional<Employee> findByEmail(String email);
 
+    Optional<Employee> findByEmailIgnoreCase(String email);
+
     boolean existsByEmail(String email);
+
+    boolean existsByEmailIgnoreCase(String email);
 
     List<Employee> findByManagerId(Long managerId);
 }

@@ -1,11 +1,32 @@
-import React from 'react'
+import React from "react";
 
-export default function Logo({ size = 22 }) {
+export default function Logo({ size = 26, light = false }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ flexShrink: 0 }}>
-      <circle cx="8" cy="9" r="5" fill="var(--brass-soft)" stroke="var(--brass)" strokeWidth="1.4" />
-      <circle cx="16" cy="9" r="5" fill="var(--green-soft)" stroke="var(--green)" strokeWidth="1.4" />
-      <circle cx="12" cy="16" r="5" fill="var(--brick-soft)" stroke="var(--brick)" strokeWidth="1.4" />
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 32 32"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      style={{ flexShrink: 0 }}
+      aria-hidden="true"
+    >
+      <rect
+        x="2"
+        y="2"
+        width="28"
+        height="28"
+        rx="8"
+        fill={light ? "#6366f1" : "#4f46e5"}
+      />
+      <path
+        d="M10 9.5V22.5M22 9.5V22.5M10 16H22"
+        stroke="#ffffff"
+        strokeWidth="2.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="16" cy="16" r="2.2" fill="#c7d2fe" />
     </svg>
-  )
+  );
 }

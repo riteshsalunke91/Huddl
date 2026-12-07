@@ -1,19 +1,20 @@
-import React from 'react'
-import Sidebar from './Sidebar.jsx'
-import NotificationBell from './NotificationBell.jsx'
-import ProfileMenu from './ProfileMenu.jsx'
+import React, { useState } from "react";
+import Sidebar from "./Sidebar.jsx";
+import Header from "./Header.jsx";
 
-export default function Layout({ children }) {
+export default function Layout({ children, headerTitle }) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+
   return (
     <div className="app-shell">
-      <Sidebar />
+      <Sidebar mobileOpen={mobileOpen} onCloseMobile={() => setMobileOpen(false)} />
       <div className="content-column">
-        <div className="topbar">
-          <NotificationBell />
-          <ProfileMenu />
-        </div>
-        <main className="main">{children}</main>
+        <Header
+          onOpenMobileNav={() => setMobileOpen(true)}
+          titleOverride={headerTitle}
+        />
+        <main className="main-workspace">{children}</main>
       </div>
     </div>
-  )
+  );
 }

@@ -1,16 +1,16 @@
 package backend.controller;
 
-import backend.dto.EmployeeDtos;
+import backend.dto.EmployeeDtos.CreateEmployeeRequest;
 import backend.dto.EmployeeDtos.EmployeeResponse;
 import backend.service.EmployeeService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/employees")
-@CrossOrigin(origins = "/http://localhost:5173/")
 public class EmployeeController {
 
     private final EmployeeService employeeService;
@@ -25,9 +25,7 @@ public class EmployeeController {
     }
 
     @PostMapping
-    public ResponseEntity<EmployeeResponse> invite(@Valid @RequestBody  EmployeeDtos.CreateEmployeeRequest request) {
+    public ResponseEntity<EmployeeResponse> invite(@Valid @RequestBody CreateEmployeeRequest request) {
         return ResponseEntity.ok(employeeService.invite(request));
     }
-
-    
 }

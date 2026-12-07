@@ -1,6 +1,7 @@
 package backend.dto;
 
 import backend.Model.enums.NotificationType;
+import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDateTime;
 
@@ -15,9 +16,9 @@ public class NotificationDtos {
     ) {
     }
 
-
     public record UpdateReadRequest(
-            boolean read
+            @NotNull(message = "Read state is required")
+            Boolean read
     ) {
     }
 }

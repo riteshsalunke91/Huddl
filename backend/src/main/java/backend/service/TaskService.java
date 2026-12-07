@@ -13,12 +13,14 @@ import backend.repository.TaskRepository;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
+@Transactional
 public class TaskService {
 
     private final TaskRepository taskRepository;
@@ -50,15 +52,10 @@ public class TaskService {
         List<Task> tasks;
 
         if (current.getRole() == Role.MANAGER) {
-
-            // Manager sees tasks assigned by himself
             tasks = taskRepository.findByAssignedById(
                     current.getId()
             );
-
         } else {
-
-            // Employee sees tasks assigned to himself
             tasks = taskRepository.findByAssigneeId(
                     current.getId()
             );
@@ -78,21 +75,18 @@ public class TaskService {
         Employee manager =
                 currentUserProvider.getCurrentEmployee();
 
-
         // Only manager can create task
         if (manager.getRole() != Role.MANAGER) {
-
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
                     "Only managers can assign tasks"
             );
         }
 
-
         // Find employee
         Employee assignee =
                 employeeRepository
-                        .findByEmail(request.assigneeEmail())
+                        .findByEmailIgnoreCase(request.assigneeEmail().trim())
                         .orElseThrow(() ->
                                 new ResponseStatusException(
                                         HttpStatus.BAD_REQUEST,
@@ -100,47 +94,36 @@ public class TaskService {
                                 )
                         );
 
-
         // Check employee belongs to manager
-        if (
-                assignee.getManager() == null ||
+        if (assignee.getManager() == null ||
                 !assignee.getManager()
                         .getId()
                         .equals(manager.getId())
         ) {
-
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
                     "You can only assign tasks to your own team"
             );
         }
 
-
         // Create task
         Task task = new Task();
-
         task.setTitle(request.title());
         task.setDescription(request.description());
         task.setAssignee(assignee);
         task.setAssignedBy(manager);
         task.setStatus(TaskStatus.TODO);
         task.setDeadline(request.deadline());
-        task.setPhotoUrl(request.photoUrl());
+        task.setPhotoUrl(request.effectivePhoto());
 
-
-        // Save
         taskRepository.save(task);
-
 
         // Notification
         notificationService.notify(
                 assignee.getId(),
-                "You were assigned \"" +
-                        task.getTitle() +
-                        "\"",
+                "You were assigned \"" + task.getTitle() + "\"",
                 NotificationType.TASK
         );
-
 
         return toResponse(task);
     }
@@ -157,8 +140,6 @@ public class TaskService {
         Employee current =
                 currentUserProvider.getCurrentEmployee();
 
-
-        // Find task
         Task task =
                 taskRepository.findById(taskId)
                         .orElseThrow(() ->
@@ -168,49 +149,34 @@ public class TaskService {
                                 )
                         );
 
-
-        // Check task owner
         boolean isOwner =
+                task.getAssignee() != null &&
                 task.getAssignee()
                         .getId()
                         .equals(current.getId());
 
-
-        // Check assigning manager
         boolean isAssigningManager =
+                task.getAssignedBy() != null &&
                 task.getAssignedBy()
                         .getId()
                         .equals(current.getId());
 
-
         if (!isOwner && !isAssigningManager) {
-
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
                     "You can only update your own tasks"
             );
         }
 
-
-        // Update status
         task.setStatus(request.status());
 
-
-        // Set completed time
         if (request.status() == TaskStatus.DONE) {
-
-            task.setCompletedAt(
-                    LocalDateTime.now()
-            );
-
+            task.setCompletedAt(LocalDateTime.now());
         } else {
-
             task.setCompletedAt(null);
         }
 
-
         taskRepository.save(task);
-
 
         return toResponse(task);
     }
@@ -222,29 +188,20 @@ public class TaskService {
     private TaskResponse toResponse(Task task) {
 
         return new TaskResponse(
-
                 task.getId(),
-
                 task.getTitle(),
-
                 task.getDescription(),
-
                 task.getAssignee() != null
                         ? task.getAssignee().getName()
                         : null,
-
                 task.getAssignee() != null
                         ? task.getAssignee().getEmail()
                         : null,
-
                 task.getStatus(),
-
                 task.getDeadline(),
-
                 task.getPhotoUrl(),
-
+                task.getPhotoUrl(),
                 task.getCreatedAt(),
-
                 task.getCompletedAt()
         );
     }

@@ -1,37 +1,32 @@
 package backend.controller;
-import java.util.Map;
-
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
 
 import backend.dto.AuthDtos.ForgotPasswordRequest;
+import backend.dto.AuthDtos.ForgotPasswordResponse;
 import backend.dto.AuthDtos.LoginRequest;
 import backend.dto.AuthDtos.LoginResponse;
 import backend.dto.AuthDtos.SetPasswordRequest;
 import backend.dto.AuthDtos.SignupRequest;
 import backend.service.AuthService;
 import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/auth")
-@CrossOrigin(origins = "http://localhost:5173")
 public class AuthController {
 
     private final AuthService authService;
 
     public AuthController(AuthService authService) {
         this.authService = authService;
-    };
+    }
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(
             @Valid @RequestBody LoginRequest request) {
         return ResponseEntity.ok(authService.login(request));
-        
     }
 
     @PostMapping("/signup")
@@ -41,12 +36,9 @@ public class AuthController {
     }
 
     @PostMapping("/forgot-password")
-    public ResponseEntity<Map<String, String>> forgotPassword(
+    public ResponseEntity<ForgotPasswordResponse> forgotPassword(
             @Valid @RequestBody ForgotPasswordRequest request) {
-        authService.forgotPassword(request);
-        return ResponseEntity.ok(
-                Map.of("message", "If that email exists, a reset link has been sent.")
-        );
+        return ResponseEntity.ok(authService.forgotPassword(request));
     }
 
     @PostMapping("/set-password")
@@ -58,4 +50,3 @@ public class AuthController {
         );
     }
 }
-

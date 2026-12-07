@@ -33,7 +33,7 @@ export default function Profile() {
     if (!name.trim()) return
     setSavingName(true)
     try {
-      const res = await api.patch('/profile', { name })
+      const res = await api.patch('/profile', { name: name.trim() })
       setProfile((prev) => ({ ...prev, name: res.data.name }))
       toast.success('Name updated')
     } catch (err) {
@@ -46,9 +46,13 @@ export default function Profile() {
   async function handlePasswordSave(e) {
     e.preventDefault()
     if (!currentPassword || !newPassword) return
+    if (newPassword.length < 6) {
+      toast.error('New password must be at least 6 characters')
+      return
+    }
     setSavingPassword(true)
     try {
-      await api.patch('/profile', { currentPassword, newPassword })
+      await api.patch('/profile/password', { currentPassword, newPassword })
       toast.success('Password changed')
       setCurrentPassword('')
       setNewPassword('')
@@ -101,9 +105,9 @@ export default function Profile() {
             <form onSubmit={handleNameSave}>
               <div className="field">
                 <label htmlFor="name">Full name</label>
-                <input id="name" value={name} onChange={(e) => setName(e.target.value)} />
+                <input id="name" value={name} onChange={(e) => setName(e.target.value)} required />
               </div>
-              <button type="submit" className="btn primary" disabled={savingName}>
+              <button type="submit" className="btn primary" disabled={savingName || !name.trim()}>
                 {savingName ? 'Saving…' : 'Save name'}
               </button>
             </form>
@@ -113,28 +117,49 @@ export default function Profile() {
             <div className="section-title" style={{ marginTop: 0 }}>Change password</div>
             <form onSubmit={handlePasswordSave}>
               <div className="field">
-                <label htmlFor="currentPassword">Current password</label>
-                <input id="currentPassword" type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
+                <label htmlFor="current">Current password</label>
+                <input
+                  id="current"
+                  type="password"
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  required
+                />
               </div>
               <div className="field">
-                <label htmlFor="newPassword">New password</label>
-                <input id="newPassword" type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+                <label htmlFor="new">New password</label>
+                <input
+                  id="new"
+                  type="password"
+                  placeholder="At least 6 characters"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  required
+                />
               </div>
-              <button type="submit" className="btn primary" disabled={savingPassword}>
-                {savingPassword ? 'Updating…' : 'Change password'}
+              <button
+                type="submit"
+                className="btn primary"
+                disabled={savingPassword || !currentPassword || !newPassword}
+              >
+                {savingPassword ? 'Updating…' : 'Update password'}
               </button>
             </form>
           </div>
 
           <div className="card tab">
-            <div className="section-title" style={{ marginTop: 0 }}>Notification preferences</div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div className="section-title" style={{ marginTop: 0 }}>Preferences</div>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div>
-                <div style={{ fontSize: 14, fontWeight: 500 }}>Email alerts</div>
-                <div style={{ fontSize: 12, color: 'var(--slate)' }}>Get an email copy of new task and leave notifications</div>
+                <div style={{ fontWeight: 500, fontSize: 14 }}>Email notifications</div>
+                <div style={{ fontSize: 12, color: 'var(--slate)' }}>Receive digests and urgent task alerts by email.</div>
               </div>
-              <button className="btn" onClick={toggleEmailAlerts}>
-                {emailAlerts ? 'On' : 'Off'}
+              <button
+                type="button"
+                className={`btn ${emailAlerts ? 'primary' : ''}`}
+                onClick={toggleEmailAlerts}
+              >
+                {emailAlerts ? 'Enabled' : 'Disabled'}
               </button>
             </div>
           </div>
